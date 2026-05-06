@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini CRM</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+font-family:Arial;
+background:#eef2f7;
+padding:30px;
+}
+.container{
+max-width:950px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+h1{
+text-align:center;
+}
+input,select,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:6px;
+}
+button{
+background:#007bff;
+color:white;
+border:none;
+cursor:pointer;
+font-weight:bold;
+}
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+th,td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+th{
+background:#007bff;
+color:white;
+}
+.delete-btn{
+background:red;
+color:white;
+border:none;
+padding:6px 10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+<div id="loginBox" class="container">
+<h1><i class="fa-solid fa-user-lock"></i> Admin Login</h1>
+
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="errorMsg"></p>
+</div>
+
+<div id="crmBox" style="display:none;">
+<div class="container">
+
+<h1>Client Lead Management System</h1>
+
+<input type="text" id="name" placeholder="Client Name">
+<input type="email" id="email" placeholder="Email">
+<input type="text" id="source" placeholder="Lead Source">
+
+<select id="status">
+<option>New</option>
+<option>Contacted</option>
+<option>Converted</option>
+</select>
+
+<input type="text" id="notes" placeholder="Notes">
+
+<button onclick="addLead()">Add Lead</button>
+
+<input type="text" id="search" placeholder="Search Leads..." onkeyup="displayLeads()">
+
+<select id="filterStatus" onchange="displayLeads()">
+<option value="All">All Status</option>
+<option value="New">New</option>
+<option value="Contacted">Contacted</option>
+<option value="Converted">Converted</option>
+</select>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Source</th>
+<th>Status</th>
+<th>Notes</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="leadList"></tbody>
+</table>
+
+</div>
+
+<script>
+let leads = JSON.parse(localStorage.getItem("leads")) || [];
+
+displayLeads();
+
+function addLead(){
+
+let name=document.getElementById("name").value;
+let email=document.getElementById("email").value;
+let source=document.getElementById("source").value;
+let status=document.getElementById("status").value;
+let notes=document.getElementById("notes").value;
+
+if(name=="" || email==""){
+alert("Enter Name and Email");
+return;
+}
+
+leads.push({
+name:name,
+email:email,
+source:source,
+status:status,
+notes:notes
+});
+
+localStorage.setItem("leads", JSON.stringify(leads));
+
+displayLeads();
+
+document.getElementById("name").value="";
+document.getElementById("email").value="";
+document.getElementById("source").value="";
+document.getElementById("notes").value="";
+}
+
+function displayLeads(){
+
+let search=document.getElementById("search").value.toLowerCase();
+let filter=document.getElementById("filterStatus").value;
+
+let rows="";
+
+for(let i=0;i<leads.length;i++){
+
+if(
+(leads[i].name.toLowerCase().includes(search) ||
+leads[i].email.toLowerCase().includes(search))
+&&
+(filter=="All" || leads[i].status==filter)
+){
+
+rows += `
+<tr>
+<td>${leads[i].name}</td>
+<td>${leads[i].email}</td>
+<td>${leads[i].source}</td>
+<td>${leads[i].status}</td>
+<td>${leads[i].notes}</td>
+<td>
+<button onclick="updateStatus(${i})">Update</button>
+<button class="delete-btn" onclick="deleteLead(${i})">Delete</button>
+</td>
+</tr>
+`;
+}
+}
+
+document.getElementById("leadList").innerHTML=rows;
+}
+
+function updateStatus(index){
+
+if(leads[index].status=="New"){
+leads[index].status="Contacted";
+}
+else if(leads[index].status=="Contacted"){
+leads[index].status="Converted";
+}
+else{
+leads[index].status="New";
+}
+
+localStorage.setItem("leads", JSON.stringify(leads));
+displayLeads();
+}
+
+function deleteLead(index){
+leads.splice(index,1);
+localStorage.setItem("leads", JSON.stringify(leads));
+displayLeads();
+}
+
+function login(){
+
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user=="admin" && pass=="1234"){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("crmBox").style.display="block";
+}
+else{
+document.getElementById("errorMsg").innerText="Invalid Login";
+}
+}
+</script>
+</div>
+</body>
+</html>
